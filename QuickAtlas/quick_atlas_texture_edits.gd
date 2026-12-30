@@ -46,10 +46,10 @@ func _init(grid_settings : QuickAtlasGridSettings, texture : Texture2D, initial_
         # constructing unsaved new AtlasTexture
         edited_path = initial_path
         initial_region.position = snap_position_to_grid(initial_region.position)
-        original_region = initial_region
         actual_texture = AtlasTexture.new()
         actual_texture.atlas = texture
         actual_texture.region = initial_region
+    original_region = actual_texture.region
     recalculate_handles()
 
 func save_resource_file() -> Error:

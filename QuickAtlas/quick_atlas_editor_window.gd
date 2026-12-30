@@ -309,7 +309,7 @@ func delete_texture_region(target_resource_path : String):
             if edit == selected_atlas_texture:
                 selected_atlas_texture = null
 
-            texture_edits.remove_at(texture_edits.find(selected_atlas_texture))
+            texture_edits.erase(edit)
             update_control_values()
             editor_interface.get_resource_filesystem().scan()
             return
