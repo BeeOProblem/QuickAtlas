@@ -26,7 +26,8 @@ var region : Rect2:
         if value != actual_texture.region:
             actual_texture.region = value
             recalculate_handles()
-            print("new region ", actual_texture.region)
+            #print("new region ", actual_texture.region)
+
 var margin : Rect2:
     get:
         return actual_texture.margin
@@ -46,10 +47,10 @@ func _init(grid_settings : QuickAtlasGridSettings, texture : Texture2D, initial_
         # constructing unsaved new AtlasTexture
         edited_path = initial_path
         initial_region.position = snap_position_to_grid(initial_region.position)
-        original_region = initial_region
         actual_texture = AtlasTexture.new()
         actual_texture.atlas = texture
         actual_texture.region = initial_region
+    original_region = actual_texture.region
     recalculate_handles()
 
 func save_resource_file() -> Error:
@@ -57,20 +58,20 @@ func save_resource_file() -> Error:
     var save_flags = 0
     if edited_path != actual_texture.resource_path and \
        actual_texture.resource_path != null and actual_texture.resource_path != "":
-        print("Rename/Move AtlasTexture ", actual_texture.resource_path, " to ", edited_path)
+        #print("Rename/Move AtlasTexture ", actual_texture.resource_path, " to ", edited_path)
         error = DirAccess.rename_absolute(ProjectSettings.globalize_path(actual_texture.resource_path), ProjectSettings.globalize_path(edited_path))
         if error != OK: return error
         save_flags = ResourceSaver.FLAG_CHANGE_PATH | ResourceSaver.FLAG_REPLACE_SUBRESOURCE_PATHS
     original_region = actual_texture.region
     error = ResourceSaver.save(actual_texture, edited_path, save_flags)
-    if error == OK: print("Saved AtlasTexture ", actual_texture.resource_path)
+    #if error == OK: print("Saved AtlasTexture ", actual_texture.resource_path)
     return error
 
 
 func get_click_if_any(position : Vector2, zoom_scale : float) -> int:
     var clicked_handle = NOTHING_CLICKED
     if region.has_point(position / zoom_scale):
-        print("Mouse pressed on texture ", edited_path)
+        #print("Mouse pressed on texture ", edited_path)
         clicked_handle = -1
 
     var i = 0
@@ -80,7 +81,7 @@ func get_click_if_any(position : Vector2, zoom_scale : float) -> int:
         var scaled_handle = Rect2(handle.position + handle.size * 0.5, handle.size / zoom_scale)
         scaled_handle.position -= scaled_handle.size * 0.5
         if scaled_handle.has_point(position / zoom_scale):
-            print("Mouse pressed on handle ", i, " of ", edited_path)
+            #print("Mouse pressed on handle ", i, " of ", edited_path)
             clicked_handle = i
             break
         i += 1
@@ -192,7 +193,7 @@ func snap_position_to_grid(position : Vector2) -> Vector2:
     if (grid_settings.snap_to_grid):
         grid_snap = Vector2(grid_settings.grid_size_x, grid_settings.grid_size_y)
 
-    print("snap ", position, " to (", floor(position.x / grid_snap.x) * grid_snap.x, ", ", floor(position.y / grid_snap.y) * grid_snap.y, ")")
+    #print("snap ", position, " to (", floor(position.x / grid_snap.x) * grid_snap.x, ", ", floor(position.y / grid_snap.y) * grid_snap.y, ")")
     # gross hack, floor will cause undesired movement if position is already grid aligned
     position.x = floor(position.x / grid_snap.x) * grid_snap.x
     position.y = floor(position.y / grid_snap.y) * grid_snap.y
