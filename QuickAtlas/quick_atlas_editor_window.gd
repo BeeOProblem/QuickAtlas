@@ -65,7 +65,7 @@ var texture_edits : Array[QuickAtlasTextureEdits]
 
 # Fix for #34
 # Godot will fire a bogus value changed event for the focused control reverting
-# an unsignaled value change. This is indicate the signal should be ignored.
+# an unsignaled value change. This is to indicate the signal should be ignored.
 var hack_for_godot_bug_selection_changed : bool
 
 func _gui_input(event: InputEvent) -> void:
@@ -156,10 +156,10 @@ func do_set_edit_target_action(target : String):
             var atlas_source = current_base_texture.resource_path
 
             print("Getting atlas textures from " + atlas_source)
-            print(texture_atlas_refs)
+            #print(texture_atlas_refs)
             var texture_names = texture_atlas_refs.get(atlas_source)
             for texture_name in texture_names:
-                print("\t" + texture_name)
+                #print("\t" + texture_name)
                 texture_edits.append(QuickAtlasTextureEdits.new(grid_settings, load(texture_name)))
 
         preview_controls.set_atlas_source(target_texture, texture_edits)
@@ -180,7 +180,7 @@ func start_new_texture(position : Vector2) -> QuickAtlasTextureEdits:
         new_texture_counter += 1
         new_texture_name = "{0}/new_atlas_texture{1}.tres".format([base_path, new_texture_counter])
         if !ResourceLoader.exists(new_texture_name): break
-    print("start new texture ", base_path, " ", new_texture_counter, " ", current_base_texture.resource_path)
+    #print("start new texture ", base_path, " ", new_texture_counter, " ", current_base_texture.resource_path)
 
     var new_texture = QuickAtlasTextureEdits.new(grid_settings, current_base_texture, new_texture_name, Rect2(position, Vector2(grid_settings.grid_size_x, grid_settings.grid_size_y)))
     texture_edits.append(new_texture)
@@ -194,7 +194,7 @@ func do_add_new_texture_action(edited_texture : QuickAtlasTextureEdits):
 
 # DO NOT CALL DIRECTLY!
 func add_texture_region(new_resource_path : String, new_region : Rect2):
-    print("(Re)create AtlasTexture ", new_resource_path, " ", new_region)
+    #print("(Re)create AtlasTexture ", new_resource_path, " ", new_region)
     var new_texture = null
     for edits in texture_edits:
         if edits.edited_path == new_resource_path:
@@ -202,7 +202,7 @@ func add_texture_region(new_resource_path : String, new_region : Rect2):
                 printerr("Creating AtlasTexture that already exists via undo/redo!")
                 return
             else:
-                print("Committing new texture created from drag+drop")
+                #print("Committing new texture created from drag+drop")
                 new_texture = edits
     if new_texture == null:
         new_texture = QuickAtlasTextureEdits.new(grid_settings, current_base_texture, new_resource_path, new_region)
@@ -227,7 +227,7 @@ func do_change_region_action(new_region : Rect2):
 
 # DO NOT CALL DIRECTLY!
 func change_region(resource_path : String, new_region : Rect2):
-    print("Change Region ", resource_path)
+    #print("Change Region ", resource_path)
     for edit in texture_edits:
         if edit.edited_path == resource_path:
             edit.region = new_region
@@ -245,7 +245,7 @@ func do_change_margin_action(new_margin : Rect2):
 
 # DO NOT CALL DIRECTLY!
 func change_margin(resource_path : String, new_margin : Rect2):
-    print("Change Margin ", resource_path)
+    #print("Change Margin ", resource_path)
     for edit in texture_edits:
         if edit.edited_path == resource_path:
             edit.margin = new_margin
@@ -254,7 +254,7 @@ func change_margin(resource_path : String, new_margin : Rect2):
 
 # DO NOT CALL DIRECTLY!
 func set_filter_clip(resource_path : String, value : bool):
-    print("Set filter clip ", resource_path)
+    #print("Set filter clip ", resource_path)
     for edit in texture_edits:
         if edit.edited_path == resource_path:
             edit.filter_clip = value
@@ -266,7 +266,7 @@ func set_filter_clip(resource_path : String, value : bool):
 
 func do_rename_action(new_path : String):
     if !new_path.ends_with(".tres"):
-        print("Specified resource without .tres extension. Adding.")
+        #print("Specified resource without .tres extension. Adding.")
         new_path == ".tres"
 
     var old_path = selected_texture.edited_path
@@ -278,10 +278,10 @@ func do_rename_action(new_path : String):
 # DO NOT CALL DIRECTLY!
 func change_texture_resource_path(old_resource_path : String, new_resource_path : String):
     if old_resource_path == new_resource_path:
-        print("Changing ", old_resource_path, " to same name")
+        #print("Changing ", old_resource_path, " to same name")
         return
 
-    print("Change path from ", old_resource_path, " to ", new_resource_path)
+    #print("Change path from ", old_resource_path, " to ", new_resource_path)
     for edit in texture_edits:
         if edit.edited_path == old_resource_path:
             edit.edited_path = new_resource_path
@@ -297,26 +297,26 @@ func change_texture_resource_path(old_resource_path : String, new_resource_path 
             texture_atlas_refs[current_base_texture.resource_path].erase(old_resource_path)
             texture_atlas_refs[current_base_texture.resource_path].append(new_resource_path)
             return
-    print("Cannot find AtlasTexture, probably associated with different parent than selected ", old_resource_path)
+    #print("Cannot find AtlasTexture, probably associated with different parent than selected ", old_resource_path)
 
 # DO NOT CALL DIRECTLY!
 func delete_texture_region(target_resource_path : String):
-    print("Delete AtlasTexture ", target_resource_path)
+    #print("Delete AtlasTexture ", target_resource_path)
     for edit in texture_edits:
         if edit.edited_path == target_resource_path:
             DirAccess.remove_absolute(ProjectSettings.globalize_path(edit.edited_path))
             texture_atlas_refs[current_base_texture.resource_path].erase(edit.edited_path)
+            texture_edits.remove_at(texture_edits.find(selected_atlas_texture))
             if edit == selected_atlas_texture:
                 selected_atlas_texture = null
 
-            texture_edits.remove_at(texture_edits.find(selected_atlas_texture))
             update_control_values()
             editor_interface.get_resource_filesystem().scan()
             return
-    print("Deleting AtlasTexture that was already deleted")
+    #print("Deleting AtlasTexture that was already deleted")
 
 func _filesystem_changed():
-    print("Filesystem state changed. Rebuilding AtlasTexture dictionary.")
+    #print("Filesystem state changed. Rebuilding AtlasTexture dictionary.")
     rebuild_resource_dictionary()
     update_control_values()
 
@@ -343,7 +343,8 @@ func _on_confirmed():
     undo_redo.commit_action()
 
 func _on_cancelled():
-    print("AtlasTexture delete cancelled")
+    #print("AtlasTexture delete cancelled")
+    pass
 
 func _on_filter_clip_checkbox_toggled(value : bool):
     undo_redo.create_action("QuickAtlas - Filter Clip")
@@ -377,25 +378,25 @@ func _on_changed_region_h(value : float):
 
 func _on_changed_margin_x(value : float):
     if hack_for_godot_bug_selection_changed: return
-    var new_margin = Rect2(selected_atlas_texture.region)
+    var new_margin = Rect2(selected_atlas_texture.margin)
     new_margin.position = Vector2(value, new_margin.position.y)
     do_change_margin_action(new_margin)
 
 func _on_changed_margin_y(value : float):
     if hack_for_godot_bug_selection_changed: return
-    var new_margin = Rect2(selected_atlas_texture.region)
+    var new_margin = Rect2(selected_atlas_texture.margin)
     new_margin.position = Vector2(new_margin.position.x, value)
     do_change_margin_action(new_margin)
 
 func _on_changed_margin_w(value : float):
     if hack_for_godot_bug_selection_changed: return
-    var new_margin = Rect2(selected_atlas_texture.region)
+    var new_margin = Rect2(selected_atlas_texture.margin)
     new_margin.size = Vector2(value, new_margin.size.y)
     do_change_margin_action(new_margin)
 
 func _on_changed_margin_h(value : float):
     if hack_for_godot_bug_selection_changed: return
-    var new_margin = Rect2(selected_atlas_texture.region)
+    var new_margin = Rect2(selected_atlas_texture.margin)
     new_margin.size = Vector2(new_margin.size.x, value)
     do_change_margin_action(new_margin)
 
@@ -426,11 +427,11 @@ func rebuild_resource_dictionary():
         #      since something in Godot makes the stale paths work automagically Github #27
         # our base texture was renamed or deleted, clear everything
         if current_base_texture.resource_path not in texture_atlas_refs:
-            print("Selected Atlas source lost. Clearing selection")
+            #print("Selected Atlas source lost. Clearing selection")
             editor_interface.get_selection().clear()
             return
 
-        print("Re-scanning atlas textures from ", current_base_texture.resource_path)
+        #print("Re-scanning atlas textures from ", current_base_texture.resource_path)
         var texture_names = texture_atlas_refs[current_base_texture.resource_path]
         for texture_name in texture_names:
             var already_exists = false
@@ -438,12 +439,12 @@ func rebuild_resource_dictionary():
             for edit in texture_edits:
                 if edit.actual_texture.resource_path == new_actual_texture.resource_path:
                     # TODO: make actual_texture a property and update stuff
-                    print("\tUpdated ", texture_name)
+                    #print("\tUpdated ", texture_name)
                     edit.actual_texture = new_actual_texture
                     already_exists = true
 
             if !already_exists:
-                print("\tAdded ", texture_name)
+                #print("\tAdded ", texture_name)
                 texture_edits.append(QuickAtlasTextureEdits.new(grid_settings, new_actual_texture))
 
         # remove anything that amy have been deleted or renames
@@ -454,7 +455,7 @@ func rebuild_resource_dictionary():
                 # selected texture was deleted or renamed, deselect
                 if selected_texture == edits:
                     selected_texture = null
-                print("\tREMOVED ", edits.actual_texture.resource_path)
+                #print("\tREMOVED ", edits.actual_texture.resource_path)
                 texture_edits.remove_at(i)
             else:
                 i += 1
